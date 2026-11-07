@@ -3,6 +3,10 @@
 Collection of GLSL shaders for [Ghostty](https://ghostty.org) that try to mimic
 the look of [cool-retro-term](https://github.com/Swordfish90/cool-retro-term)
 
+## Preview
+
+TODO: Add GIFs for every profile
+
 ## Usage
 
 Profiles are best-effort bundles of a Ghostty config file and a shader file that
