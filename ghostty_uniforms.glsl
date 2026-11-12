@@ -1,3 +1,5 @@
+// https://ghostty.org/docs/config/reference#custom-shader
+
 #define CURSORSTYLE_BLOCK 0
 #define CURSORSTYLE_BLOCK_HOLLOW 1
 #define CURSORSTYLE_BAR 2
@@ -14,9 +16,9 @@ uniform vec4 iCurrentCursor; // xy is the -X, +Y corner of the cursor, zw is its
 uniform vec4 iPreviousCursor;
 uniform vec4 iCurrentCursorColor;
 uniform vec4 iPreviousCursorColor;
-uniform vec4 iCurrentCursorStyle;
-uniform vec4 iPreviousCursorStyle;
-uniform vec4 iCursorVisible;
+uniform int iCurrentCursorStyle;
+uniform int iPreviousCursorStyle;
+uniform int iCursorVisible;
 uniform float iTimeCursorChange; // use iTime - iTimeCursorChange for time since
 uniform float iTimeFocus; // use iTime - iTimeFocus for time since
 uniform int iFocus; // 1 = focused, 0 = unfocused
