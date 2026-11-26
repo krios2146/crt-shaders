@@ -14,6 +14,8 @@
         packages = with pkgs; [
           glsl_analyzer
           glslang
+          markdownlint-cli2
+          lua-language-server
         ];
       };
     };
