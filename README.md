@@ -25,33 +25,33 @@ TODO: Add GIFs for every profile
 Profiles are best-effort bundles of a Ghostty config file and a shader file that
 try to reproduce the look of cool-retro-term's profiles
 
-Include a preset Ghostty config file in your Ghostty configuration:
+Include a profile Ghostty config file in your Ghostty configuration:
 
 ```config
-config-file = shaders/out/crt/profiles/default_amber.ghostty
+config-file = shaders/out/profiles/default_amber.ghostty
 ```
 
 ### Font configuration
 
-The Ghostty config files in the presets include font settings. To use the fonts
-specified by a preset, its config file must be included before any other font
+The Ghostty config files in the prifiles include font settings. To use the fonts
+specified by a profile, its config file must be included before any other font
 options
 
 For example, with this config, Ghostty will prefer "JetBrainsMono Nerd Font" over
-the font set in `shaders/out/crt/profiles/default_amber.ghostty`:
+the font set in `shaders/out/profiles/default_amber.ghostty`:
 
 ```config
 font-family = "JetBrainsMono Nerd Font"
 font-size = 16
 
-config-file = shaders/out/crt/profiles/default_amber.ghostty
+config-file = shaders/out/profiles/default_amber.ghostty
 ```
 
 With this config, however, Ghostty will prefer the font set in
-`shaders/out/crt/profiles/default_amber.ghostty` over "JetBrainsMono Nerd Font":
+`shaders/out/profiles/default_amber.ghostty` over "JetBrainsMono Nerd Font":
 
 ```config
-config-file = shaders/out/crt/profiles/default_amber.ghostty
+config-file = shaders/out/profiles/default_amber.ghostty
 
 font-family = "JetBrainsMono Nerd Font"
 font-size = 16
@@ -82,7 +82,7 @@ cannot be reproduced directly with Ghostty shaders
 These behaviours cannot be reproduced with shaders alone, and Ghostty's config
 does not provide equivalent options for all of them
 
-The presets select matching fonts in Ghostty's config, but they may not look
+The profiles select matching fonts in Ghostty's config, but they may not look
 exactly the same as they do in cool-retro-term
 
 [cool-retro-term fonts](https://github.com/Swordfish90/cool-retro-term/tree/master/app/qml/fonts)
@@ -102,6 +102,10 @@ Where to get each font:
 - [Proggy Tiny](https://github.com/bluescan/proggyfonts)
 - [Hermit](https://pcaro.es/hermit/z)
 - [Inconsolata](https://fonts.google.com/specimen/Inconsolata)
+
+#### Why fonts are not included in this repo?
+
+Licensing
 
 ### Static noise
 
