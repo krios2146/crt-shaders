@@ -6,3 +6,4 @@ window-padding-y = 10
 window-padding-balance = true
 
 custom-shader = "./apple_II.frag"
+custom-shader-animation = always

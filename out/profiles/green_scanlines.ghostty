@@ -1,9 +1,10 @@
-font-family = "Pro Font"
+font-family = "ProFontOTB"
 # Assumes bitmap font version is installed
-font-size = 28 
+font-size = 24 
 
 window-padding-x = 15
 window-padding-y = 10
 window-padding-balance = true
 
 custom-shader = "./green_scanlines.frag"
+custom-shader-animation = always
