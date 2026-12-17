@@ -5,7 +5,7 @@ precision highp float;
 #ifdef GHOSTTY_UNIFORMS
 
 #extension GL_GOOGLE_include_directive : require
-#include "../../../ghostty_uniforms.glsl"
+#include "../../ghostty_uniforms.glsl"
 
 #endif // end of the dev setup
 
@@ -58,42 +58,8 @@ float hash(in vec3 p) {
     return fract((p3.x + p3.y) * p3.z);
 }
 
-vec2 applyHorizontalSync(in vec2 uv) {
-    const float STRENGTH = 0.15; // [0..1]
-
-    vec2 pxSize = 1.0 / iResolution.xy;
-    float frame = floor(iTime * FREQUENCY);
-
-    float strength = clamp(STRENGTH, 0.0, 1.0);
-    float syncProbability = pow(strength, 3.0);
-
-    // Max sine wave horizontal displacement
-    float maxAmplitude = strength * 60.0 * pxSize.x;
-
-    // Sine angular frequency in radians per screen height
-    float freqMin = strength * 5.0;
-    float freqMax = freqMin * 5.0;
-
-    // Speed higher than max aplitude will tear pixels
-    float syncSpeed = maxAmplitude;
-
-    float randomPrb = hash(vec2(frame, 30.07 + 1937.0));
-    float randomStr = hash(vec2(frame, 26.09 + 1983.0));
-    float randomFreq = hash(vec2(frame, 26.04 + 1986.0));
-
-    float probability = step(randomPrb, syncProbability);
-    float shiftStrength = min(probability, randomStr);
-
-    float freq = mix(freqMin, freqMax, randomFreq);
-    float phase = (uv.y + frame * syncSpeed) * freq;
-    float shift = sin(phase) * maxAmplitude * shiftStrength;
-    uv.x += shift;
-
-    return uv;
-}
-
 vec3 applyBloom(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.4; // [0..1]
+    const float STRENGTH = 0.3; // [0..1]
 
     const int SAMPLE_RADIUS = 21;
     const float SIGMA = float(SAMPLE_RADIUS) / 2.5;
@@ -132,62 +98,19 @@ vec3 applyBloom(in vec3 base, in vec2 uv) {
 }
 
 vec3 applyBrightness(in vec3 base) {
-    const float BRIGHTNESS = 0.6;
+    const float BRIGHTNESS = 0.5;
     return toLinear(toSRGB(base) * (BRIGHTNESS + 1.0));
 }
 
-vec3 applyStaticNoise(in vec3 base, in vec2 coord) {
-    const float STRENGTH = 0.15; // [0..1]
-
-    const float BLOCK_SIZE_PX = 3.0;
-
-    float frame = floor(iTime * FREQUENCY);
-
-    vec2 block = floor(coord / BLOCK_SIZE_PX);
-
-    float noise = hash(vec3(block, frame));
-    float offset = STRENGTH * (noise - 0.5);
-
-    vec3 noisyColour = mix(base, base + offset, 0.05);
-
-    return noisyColour;
-}
-
-vec3 applyGlowLine(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.2; // [0..1]
-
-    const float SPEED_PX_SEC = 200.0;
-    const float HEIGHT_PX = 250.0;
-    const float OFFSCREEN_PX = HEIGHT_PX / 2.0;
-
-    float pxSize = 1.0 / iResolution.y;
-    float frame = floor(iTime * FREQUENCY) / FREQUENCY;
-
-    float travelDistance = 1.0 + HEIGHT_PX * pxSize + OFFSCREEN_PX * pxSize;
-    float lineY = 1.0 - mod(frame * SPEED_PX_SEC * pxSize, travelDistance);
-
-    // Affect only pixels above the line
-    if (uv.y < lineY) {
-        return base;
-    }
-
-    float glowIntensity = 1.0 - (distance(lineY, uv.y) / (HEIGHT_PX * pxSize));
-    float glow = smoothstep(0.0, 1.0, glowIntensity);
-
-    vec3 glowLineColour = base + base * glow * clamp(STRENGTH, 0.0, 1.0) * 5.5;
-
-    return glowLineColour;
-}
-
 vec3 applyColourCorrection(in vec3 base, in vec2 uv) {
-    const float SATURATION = 0.0; // [0..1]
-    const float COLOUR_RETENTION = 0.75; // [0..1]
+    const float SATURATION = 1.0; // [0..1]
+    const float COLOUR_RETENTION = 0.0; // [0..1]
 
     const bool CONTRAST_ENABLED = true;
-    const float CONTRAST = 0.75; // [0..1]; controls separation between duotone colours
+    const float CONTRAST = 0.85; // [0..1]; controls separation between duotone colours
 
     vec3 WHITE_COLOUR = hexToRGB(0xFFFFFF);
-    vec3 FOREGROUND_COLOUR = hexToRGB(0xFFFFFF);
+    vec3 FOREGROUND_COLOUR = hexToRGB(0x0CCC68);
     vec3 BACKGROUND_COLOUR = hexToRGB(0x000000);
     vec3 WEIGHTS = vec3(0.21, 0.72, 0.04);
 
@@ -226,62 +149,40 @@ vec3 applyFrameShadow(in vec3 base, in vec2 uv) {
     return base * brightness;
 }
 
-vec3 applyFlicker(in vec3 base) {
-    const float STRENGTH = 0.2;
+vec3 applyAmbientLight(in vec3 base, in vec2 uv) {
+    const float STRENGTH = 0.1; // [0..1]
+    const float RADIUS = 0.65; // [0..1] uv units
 
-    float random = hash(floor(iTime * FREQUENCY));
-    float flicker = 1.0 - random * clamp(STRENGTH, 0.0, 1.0);
+    const int AMBIENT_COLOUR = 0xFFFFFF;
 
-    return base * flicker;
-}
+    float strength = clamp(STRENGTH, 0.0, 1.0) * 0.015; // [0..0.015]; limit light strength to 1.5%
+    float distanceToCentre = distance(uv, vec2(0.5)); // [0..0.7071]
+    float lightFalloff = smoothstep(0.0, RADIUS, distanceToCentre); // [0..1]
+    float lightContribution = (1.0 - lightFalloff) * strength; // [0..strength]
 
-vec3 applyRasterisation(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.25; // [0..1]
+    vec3 ambientColour = mix(base, hexToRGB(AMBIENT_COLOUR), lightContribution);
 
-    const float VIRT_PX_SIZE = 5.0; // [x..]; x >= 1, preferably >= 3
-
-    vec2 virtualResolution = iResolution.xy / VIRT_PX_SIZE;
-
-    vec3 foregroundColour = base * (1.0 + STRENGTH * (1.0 - base));
-    vec3 backgroundColour = base * (1.0 - STRENGTH * (1.0 - base));
-
-    vec2 cellCoord = abs(fract(uv * virtualResolution) * 2.0 - 1.0);
-
-    float gap = log(VIRT_PX_SIZE) / VIRT_PX_SIZE;
-    float mask = step(gap, 1.0 - max(cellCoord.x, cellCoord.y));
-
-    vec3 rasterisationColour = mix(backgroundColour, foregroundColour, mask);
-
-    return rasterisationColour;
+    return ambientColour;
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-    vec2 screenUv = fragCoord / iResolution.xy;
-    vec4 base = texture(iChannel0, screenUv);
+    vec2 uv = fragCoord / iResolution.xy;
+    vec4 base = texture(iChannel0, uv);
 
-    vec2 contentUv = screenUv;
     vec3 effect = base.rgb;
 
-    // Warp
-    contentUv = applyHorizontalSync(screenUv);
-
-    effect = texture(iChannel0, contentUv).rgb;
-
     // Optics
-    effect = applyBloom(effect, contentUv);
+    effect = applyBloom(effect, uv);
 
     // Light
     effect = applyBrightness(effect);
-    effect = applyStaticNoise(effect, fragCoord);
-    effect = applyGlowLine(effect, screenUv);
 
     // Palette
-    effect = applyColourCorrection(effect, screenUv);
+    effect = applyColourCorrection(effect, uv);
 
     // Display
-    effect = applyFrameShadow(effect, screenUv);
-    effect = applyFlicker(effect);
-    effect = applyRasterisation(effect, screenUv);
+    effect = applyFrameShadow(effect, uv);
+    effect = applyAmbientLight(effect, uv);
 
     fragColor = vec4(effect, base.a);
 }

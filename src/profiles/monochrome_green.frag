@@ -5,7 +5,7 @@ precision highp float;
 #ifdef GHOSTTY_UNIFORMS
 
 #extension GL_GOOGLE_include_directive : require
-#include "../../../ghostty_uniforms.glsl"
+#include "../../ghostty_uniforms.glsl"
 
 #endif // end of the dev setup
 
@@ -59,7 +59,7 @@ float hash(in vec3 p) {
 }
 
 vec2 applyHorizontalSync(in vec2 uv) {
-    const float STRENGTH = 0.15; // [0..1]
+    const float STRENGTH = 0.08; // [0..1]
 
     vec2 pxSize = 1.0 / iResolution.xy;
     float frame = floor(iTime * FREQUENCY);
@@ -93,7 +93,7 @@ vec2 applyHorizontalSync(in vec2 uv) {
 }
 
 vec2 applyJitter(in vec2 uv, in vec2 coord) {
-    const float STRENGTH = 0.11; // [0..1]
+    const float STRENGTH = 0.2; // [0..1]
 
     vec2 pxSize = 1.0 / iResolution.xy;
 
@@ -116,7 +116,7 @@ vec2 applyJitter(in vec2 uv, in vec2 coord) {
 }
 
 vec3 applyBloom(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.6; // [0..1]
+    const float STRENGTH = 0.55; // [0..1]
 
     const int SAMPLE_RADIUS = 21;
     const float SIGMA = float(SAMPLE_RADIUS) / 2.5;
@@ -160,7 +160,7 @@ vec3 applyBrightness(in vec3 base) {
 }
 
 vec3 applyStaticNoise(in vec3 base, in vec2 coord) {
-    const float STRENGTH = 0.15; // [0..1]
+    const float STRENGTH = 0.12; // [0..1]
 
     const float BLOCK_SIZE_PX = 3.0;
 
@@ -203,14 +203,14 @@ vec3 applyGlowLine(in vec3 base, in vec2 uv) {
 }
 
 vec3 applyColourCorrection(in vec3 base, in vec2 uv) {
-    const float SATURATION = 0.5; // [0..1]
-    const float COLOUR_RETENTION = 0.5; // [0..1]
+    const float SATURATION = 0.75; // [0..1]
+    const float COLOUR_RETENTION = 0.0; // [0..1]
 
     const bool CONTRAST_ENABLED = true;
-    const float CONTRAST = 0.6; // [0..1]; controls separation between duotone colours
+    const float CONTRAST = 0.8; // [0..1]; controls separation between duotone colours
 
     vec3 WHITE_COLOUR = hexToRGB(0xFFFFFF);
-    vec3 FOREGROUND_COLOUR = hexToRGB(0x7CFF4F);
+    vec3 FOREGROUND_COLOUR = hexToRGB(0x0CCC68);
     vec3 BACKGROUND_COLOUR = hexToRGB(0x000000);
     vec3 WEIGHTS = vec3(0.21, 0.72, 0.04);
 
@@ -258,23 +258,20 @@ vec3 applyFlicker(in vec3 base) {
     return base * flicker;
 }
 
-vec3 applyRasterisation(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.25; // [0..1]
+vec3 applyAmbientLight(in vec3 base, in vec2 uv) {
+    const float STRENGTH = 0.2; // [0..1]
+    const float RADIUS = 0.65; // [0..1] uv units
 
-    const float VIRT_PX_SIZE = 5.0; // [x..]; x >= 1, preferably >= 3
+    const int AMBIENT_COLOUR = 0xFFFFFF;
 
-    vec2 virtualResolution = iResolution.xy / VIRT_PX_SIZE;
+    float strength = clamp(STRENGTH, 0.0, 1.0) * 0.015; // [0..0.015]; limit light strength to 1.5%
+    float distanceToCentre = distance(uv, vec2(0.5)); // [0..0.7071]
+    float lightFalloff = smoothstep(0.0, RADIUS, distanceToCentre); // [0..1]
+    float lightContribution = (1.0 - lightFalloff) * strength; // [0..strength]
 
-    vec3 foregroundColour = base * (1.0 + STRENGTH * (1.0 - base));
-    vec3 backgroundColour = base * (1.0 - STRENGTH * (1.0 - base));
+    vec3 ambientColour = mix(base, hexToRGB(AMBIENT_COLOUR), lightContribution);
 
-    vec2 cellCoord = abs(fract(uv * virtualResolution) * 2.0 - 1.0);
-
-    float mask = smoothstep(0.0, 1.0, 1.0 - cellCoord.y);
-
-    vec3 rasterisationColour = mix(backgroundColour, foregroundColour, mask);
-
-    return rasterisationColour;
+    return ambientColour;
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -304,7 +301,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Display
     effect = applyFrameShadow(effect, screenUv);
     effect = applyFlicker(effect);
-    effect = applyRasterisation(effect, screenUv);
+    effect = applyAmbientLight(effect, screenUv);
 
     fragColor = vec4(effect, base.a);
 }

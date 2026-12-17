@@ -5,7 +5,7 @@ precision highp float;
 #ifdef GHOSTTY_UNIFORMS
 
 #extension GL_GOOGLE_include_directive : require
-#include "../../../ghostty_uniforms.glsl"
+#include "../../ghostty_uniforms.glsl"
 
 #endif // end of the dev setup
 
@@ -59,7 +59,7 @@ float hash(in vec3 p) {
 }
 
 vec2 applyHorizontalSync(in vec2 uv) {
-    const float STRENGTH = 0.08; // [0..1]
+    const float STRENGTH = 0.16; // [0..1]
 
     vec2 pxSize = 1.0 / iResolution.xy;
     float frame = floor(iTime * FREQUENCY);
@@ -93,7 +93,7 @@ vec2 applyHorizontalSync(in vec2 uv) {
 }
 
 vec2 applyJitter(in vec2 uv, in vec2 coord) {
-    const float STRENGTH = 0.2; // [0..1]
+    const float STRENGTH = 0.1; // [0..1]
 
     vec2 pxSize = 1.0 / iResolution.xy;
 
@@ -116,7 +116,7 @@ vec2 applyJitter(in vec2 uv, in vec2 coord) {
 }
 
 vec3 applyBloom(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.55; // [0..1]
+    const float STRENGTH = 0.5; // [0..1]
 
     const int SAMPLE_RADIUS = 21;
     const float SIGMA = float(SAMPLE_RADIUS) / 2.5;
@@ -160,7 +160,7 @@ vec3 applyBrightness(in vec3 base) {
 }
 
 vec3 applyStaticNoise(in vec3 base, in vec2 coord) {
-    const float STRENGTH = 0.12; // [0..1]
+    const float STRENGTH = 0.1; // [0..1]
 
     const float BLOCK_SIZE_PX = 3.0;
 
@@ -177,7 +177,7 @@ vec3 applyStaticNoise(in vec3 base, in vec2 coord) {
 }
 
 vec3 applyGlowLine(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.2; // [0..1]
+    const float STRENGTH = 0.22; // [0..1]
 
     const float SPEED_PX_SEC = 200.0;
     const float HEIGHT_PX = 250.0;
@@ -203,14 +203,14 @@ vec3 applyGlowLine(in vec3 base, in vec2 uv) {
 }
 
 vec3 applyColourCorrection(in vec3 base, in vec2 uv) {
-    const float SATURATION = 0.75; // [0..1]
-    const float COLOUR_RETENTION = 0.25; // [0..1]
+    const float SATURATION = 1.0; // [0..1]
+    const float COLOUR_RETENTION = 0.0; // [0..1]
 
     const bool CONTRAST_ENABLED = true;
-    const float CONTRAST = 0.8; // [0..1]; controls separation between duotone colours
+    const float CONTRAST = 0.85; // [0..1]; controls separation between duotone colours
 
     vec3 WHITE_COLOUR = hexToRGB(0xFFFFFF);
-    vec3 FOREGROUND_COLOUR = hexToRGB(0xFF8100);
+    vec3 FOREGROUND_COLOUR = hexToRGB(0x00D56D);
     vec3 BACKGROUND_COLOUR = hexToRGB(0x000000);
     vec3 WEIGHTS = vec3(0.21, 0.72, 0.04);
 
@@ -250,7 +250,7 @@ vec3 applyFrameShadow(in vec3 base, in vec2 uv) {
 }
 
 vec3 applyFlicker(in vec3 base) {
-    const float STRENGTH = 0.1;
+    const float STRENGTH = 0.2;
 
     float random = hash(floor(iTime * FREQUENCY));
     float flicker = 1.0 - random * clamp(STRENGTH, 0.0, 1.0);
@@ -259,7 +259,7 @@ vec3 applyFlicker(in vec3 base) {
 }
 
 vec3 applyAmbientLight(in vec3 base, in vec2 uv) {
-    const float STRENGTH = 0.2; // [0..1]
+    const float STRENGTH = 0.3; // [0..1]
     const float RADIUS = 0.65; // [0..1] uv units
 
     const int AMBIENT_COLOUR = 0xFFFFFF;
@@ -272,6 +272,25 @@ vec3 applyAmbientLight(in vec3 base, in vec2 uv) {
     vec3 ambientColour = mix(base, hexToRGB(AMBIENT_COLOUR), lightContribution);
 
     return ambientColour;
+}
+
+vec3 applyRasterisation(in vec3 base, in vec2 uv) {
+    const float STRENGTH = 0.25; // [0..1]
+
+    const float VIRT_PX_SIZE = 5.0; // [x..]; x >= 1, preferably >= 3
+
+    vec2 virtualResolution = iResolution.xy / VIRT_PX_SIZE;
+
+    vec3 foregroundColour = base * (1.0 + STRENGTH * (1.0 - base));
+    vec3 backgroundColour = base * (1.0 - STRENGTH * (1.0 - base));
+
+    vec2 cellCoord = abs(fract(uv * virtualResolution) * 2.0 - 1.0);
+
+    float mask = smoothstep(0.0, 1.0, 1.0 - cellCoord.y);
+
+    vec3 rasterisationColour = mix(backgroundColour, foregroundColour, mask);
+
+    return rasterisationColour;
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -302,6 +321,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     effect = applyFrameShadow(effect, screenUv);
     effect = applyFlicker(effect);
     effect = applyAmbientLight(effect, screenUv);
+    effect = applyRasterisation(effect, screenUv);
 
     fragColor = vec4(effect, base.a);
 }
