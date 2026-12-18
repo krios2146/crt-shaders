@@ -7,7 +7,59 @@ the look of [cool-retro-term](https://github.com/Swordfish90/cool-retro-term)
 
 ## Preview
 
-TODO: Add GIFs for every profile
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <img src="./preview/apple_II.png" alt="Apple ][">
+      <br>
+      Apple ][
+    </td>
+    <td width="33%" align="center">
+      <img src="./preview/default_amber.png" alt="Default Amber">
+      <br>
+      Default Amber
+    </td>
+    <td width="33%" align="center">
+      <img src="./preview/default_pixelated.png" alt="Default Pixelated">
+      <br>
+      Default Pixelated
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <img src="./preview/futuristic.png" alt="Futuristic">
+      <br>
+      Futuristic
+    </td>
+    <td width="33%" align="center">
+      <img src="./preview/green_scanlines.png" alt="Green Scanlines">
+      <br>
+      Green Scanlines
+    </td>
+    <td width="33%" align="center">
+      <img src="./preview/ibm_3278.png" alt="IBM 3278">
+      <br>
+      IBM 3278
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <img src="./preview/ibm_dos.png" alt="IBM DOS">
+      <br>
+      IBM DOS
+    </td>
+    <td width="33%" align="center">
+      <img src="./preview/monochrome_green.png" alt="Monochrome Green">
+      <br>
+      Monochrome Green
+    </td>
+    <td width="33%" align="center">
+      <img src="./preview/vintage.png" alt="Vintage">
+      <br>
+      Vintage
+    </td>
+  </tr>
+</table>
 
 ## Dev
 
@@ -144,3 +196,12 @@ they do not change how the fonts themselves are rendered
 
 This isn't a limitation (at least, I don't see why it couldn't be implemented).
 I just don't like how it looks and don't want to implement it
+
+## Acknowledgements
+
+- https://thebookofshaders.com
+- https://iquilezles.org
+- https://graphtoy.com
+- https://www.shadertoy.com/view/XlGcRh + https://www.jcgt.org/published/0009/03/02/
+- https://github.com/Swordfish90/cool-retro-term
+- https://github.com/sahaj-b/cursor-shaders
